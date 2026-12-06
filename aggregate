@@ -1,0 +1,66 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+# step 1
+df = pd.read_csv("data/clean_sales.csv")
+df["order_date"] = pd.to_datetime(df["order_date"])
+df["month"] = df["order_date"].dt.month
+
+# step 2
+by_region = (
+    df.groupby("region")["revenue"]
+    .sum()
+    .reset_index()
+    .sort_values("revenue", ascending=False)
+)
+print(by_region)
+plt.bar(by_region["region"], by_region["revenue"])
+plt.title("Total Revenue by Region")
+plt.xlabel("Region")
+plt.ylabel("Revenue ($)")
+plt.savefig("charts/q1_revenue_by_region.png")
+plt.clf()
+
+# step 3
+by_month = df.groupby("month")["revenue"].sum()
+print(by_month)
+print(by_month.mean())
+plt.plot(by_month.index, by_month.values, marker="o")
+plt.title("Monthly Revenue Trend")
+plt.xlabel("Month")
+plt.ylabel("Revenue ($)")
+plt.xticks(range(1, 13))
+plt.savefig("charts/q2_monthly_trend.png")
+plt.clf()
+
+# step 4
+plt.hist(df["revenue"], bins=20)
+plt.title("Order Size Distribution")
+plt.xlabel("Order Revenue ($)")
+plt.ylabel("Number of Orders")
+plt.savefig("charts/q3_order_distribution.png")
+plt.clf()
+print(df["revenue"].mean())
+print(df["revenue"].median())
+
+# step 5
+summary = df.groupby("region")["revenue"].agg(["sum", "count"])
+summary["avg_order"] = summary["sum"] / summary["count"]
+plt.bar(summary.index, summary["avg_order"])
+plt.title("Average Order Value by Region")
+plt.xlabel("Region")
+plt.ylabel("Average Order ($)")
+plt.savefig("charts/q4_custom.png")
+plt.clf()
+
+# step 6
+sns.barplot(data=by_region, x="region", y="revenue")
+plt.title("Total Revenue by Region")
+plt.xlabel("Region")
+plt.ylabel("Revenue ($)")
+plt.savefig("charts/q1_revenue_by_region.png")
+plt.clf()
+
+# step 7
+print(summary)
